@@ -1,13 +1,22 @@
 import type { MetadataRoute } from 'next';
-import { seoConfig } from '@/config/seo';
+import { routes } from '@/config/routes';
+import { isNoIndexRoute } from '@/config/seo';
+import { siteConfig } from '@/config/site';
 
+/**
+ * Static routes are listed from `routes`. For dynamic pages, `await` your data
+ * source here and concatenate the entries.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const lastModified = new Date();
 
-  return seoConfig.indexedRoutes.map((route) => ({
-    url: `${appUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: route === '/' ? 1 : 0.8,
-  }));
+  return Object.values(routes)
+    .filter((path) => !isNoIndexRoute(path))
+    .map((path) => ({
+      url: new URL(path, siteConfig.url).toString(),
+      lastModified,
+      changeFrequency:
+        path === '/' ? ('weekly' as const) : ('monthly' as const),
+      priority: path === '/' ? 1 : 0.7,
+    }));
 }

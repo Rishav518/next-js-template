@@ -1,21 +1,15 @@
 import type { MetadataRoute } from 'next';
-import { seoConfig } from '@/config/seo';
+import { noIndexRoutes } from '@/config/seo';
+import { siteConfig } from '@/config/site';
 
 export default function robots(): MetadataRoute.Robots {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
-
-  const disallowedPaths = seoConfig.noIndexRoutes.map((route) =>
-    route.endsWith('/') ? route : `${route}/`
-  );
-
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: disallowedPaths,
-      },
-    ],
-    sitemap: `${appUrl}/sitemap.xml`,
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: noIndexRoutes.length ? [...noIndexRoutes] : undefined,
+    },
+    sitemap: new URL('/sitemap.xml', siteConfig.url).toString(),
+    host: siteConfig.url,
   };
 }

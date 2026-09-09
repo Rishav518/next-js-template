@@ -1,18 +1,18 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Container } from '@/components/layout/container';
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="text-6xl font-bold tracking-tight text-muted-foreground">
-        404
-      </h1>
-      <p className="text-lg text-muted-foreground">
-        The page you are looking for does not exist.
+    <Container className="flex min-h-dvh flex-col items-center justify-center gap-4 text-center">
+      <p className="text-muted-foreground font-mono text-sm">404</p>
+      <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
+      <p className="text-muted-foreground max-w-md">
+        The page you were looking for does not exist, or it may have moved.
       </p>
       <Button asChild>
-        <Link href="/">Go home</Link>
+        <Link href="/">Back to home</Link>
       </Button>
-    </main>
+    </Container>
   );
 }

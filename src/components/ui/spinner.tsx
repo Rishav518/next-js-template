@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 export function Spinner({ className }: { className?: string }) {
   return (
     <Loader2
-      className={cn('h-5 w-5 animate-spin text-muted-foreground', className)}
+      className={cn('text-muted-foreground h-5 w-5 animate-spin', className)}
       aria-hidden="true"
     />
   );

@@ -20,18 +20,15 @@ export function ErrorState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-8 text-center',
+        'border-destructive/30 bg-destructive/5 flex flex-col items-center justify-center gap-3 rounded-lg border p-8 text-center',
         className
       )}
       role="alert"
     >
-      <Icon
-        className="h-10 w-10 text-destructive"
-        aria-hidden="true"
-      />
+      <Icon className="text-destructive h-10 w-10" aria-hidden="true" />
       <div className="space-y-1">
         <h3 className="text-base font-semibold">{title}</h3>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <p className="text-muted-foreground text-sm">{description}</p>
       </div>
       {action}
     </div>

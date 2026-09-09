@@ -22,8 +22,8 @@ export function Loading({
       role="status"
       aria-live="polite"
     >
-      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      <p className="text-sm text-muted-foreground">{message}</p>
+      <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
+      <p className="text-muted-foreground text-sm">{message}</p>
     </div>
   );
 }

@@ -1,22 +1,36 @@
-function required(name: string): string {
-  const value = process.env[name];
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return value;
-}
+import { z } from 'zod';
 
-function optional(name: string, fallback = ''): string {
-  return process.env[name] ?? fallback;
+/**
+ * Environment contract. Anything read from `process.env` belongs here so a
+ * missing or malformed value fails loudly at boot instead of silently at
+ * runtime.
+ *
+ * `NEXT_PUBLIC_*` values are inlined into the client bundle at build time, so
+ * they must be referenced explicitly below — `process.env[name]` does not work.
+ */
+const schema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'production', 'test'])
+    .default('development'),
+  NEXT_PUBLIC_SITE_URL: z.url().default('http://localhost:3000'),
+});
+
+const parsed = schema.safeParse({
+  NODE_ENV: process.env.NODE_ENV,
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+});
+
+if (!parsed.success) {
+  const detail = parsed.error.issues
+    .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
+    .join('\n');
+  throw new Error(`Invalid environment variables:\n${detail}`);
 }
 
 export const env = {
-  apiUrl: optional('NEXT_PUBLIC_API_URL', 'http://localhost:3000/api'),
-  appUrl: optional('NEXT_PUBLIC_APP_URL', 'http://localhost:3000'),
-  isProduction: process.env.NODE_ENV === 'production',
-  isDevelopment: process.env.NODE_ENV === 'development',
+  ...parsed.data,
+  isProduction: parsed.data.NODE_ENV === 'production',
+  isDevelopment: parsed.data.NODE_ENV === 'development',
 } as const;
 
-export function requireEnv(name: string): string {
-  return required(name);
-}
+export type Env = typeof env;

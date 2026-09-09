@@ -24,10 +24,10 @@ export function EmptyState({
         className
       )}
     >
-      <Icon className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
+      <Icon className="text-muted-foreground h-10 w-10" aria-hidden="true" />
       <div className="space-y-1">
         <h3 className="text-base font-semibold">{title}</h3>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <p className="text-muted-foreground text-sm">{description}</p>
       </div>
       {action}
     </div>

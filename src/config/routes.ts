@@ -1,14 +1,14 @@
+/**
+ * Every path in the app, in one place. Import these instead of writing string
+ * literals so a route rename is a single edit.
+ */
 export const routes = {
   home: '/',
-  login: '/login',
-  register: '/register',
-  forgotPassword: '/forgot-password',
-  resetPassword: '/reset-password',
-  dashboard: '/dashboard',
-  profile: '/profile',
-  admin: '/admin',
-  manager: '/manager',
-  notFound: '/404',
+  about: '/about',
+  pricing: '/pricing',
+  contact: '/contact',
+  /** The component gallery. Delete with the showcase when you drop it. */
+  components: '/components',
 } as const;
 
 export type AppRoute = (typeof routes)[keyof typeof routes];

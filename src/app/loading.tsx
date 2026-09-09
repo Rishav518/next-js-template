@@ -1,9 +1,5 @@
-import { Loading } from '@/components/common';
+import { Loading } from '@/components/common/loading';
 
-export default function LoadingRoute() {
-  return (
-    <main className="flex min-h-screen items-center justify-center">
-      <Loading fullScreen />
-    </main>
-  );
+export default function RootLoading() {
+  return <Loading fullScreen />;
 }
