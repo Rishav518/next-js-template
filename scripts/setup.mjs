@@ -144,8 +144,28 @@ function writeJson(path, value) {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
+/**
+ * Delete a path, tolerating Windows file locks.
+ *
+ * On Windows an open handle — an editor, a file watcher, antivirus — makes
+ * `rmdir` fail with ENOTEMPTY, EPERM or EBUSY. `maxRetries` clears the
+ * transient cases. A handle that simply stays open cannot be beaten, so this
+ * reports failure instead of throwing and lets the caller carry on.
+ *
+ * Returns `true` when the path is gone.
+ */
 function removePath(path) {
-  rmSync(path, { recursive: true, force: true });
+  try {
+    rmSync(path, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -261,10 +281,25 @@ function applyFiles(plan) {
     mkdirSync(dirname(target), { recursive: true });
     cpSync(source, target);
   }
+}
+
+/**
+ * Delete what the shape does not need. Runs *after* every file has been
+ * written, so a locked directory can never leave the project half-migrated —
+ * the worst case is a leftover folder to remove by hand.
+ *
+ * Returns the paths that survived.
+ */
+function applyRemovals(plan) {
+  const stubborn = [];
 
   for (const file of plan.removeFiles) {
-    removePath(join(ROOT, file));
+    const target = join(ROOT, file);
+    if (!existsSync(target)) continue;
+    if (!removePath(target)) stubborn.push(file);
   }
+
+  return stubborn;
 }
 
 function applyPackageJson(plan) {
@@ -454,6 +489,9 @@ async function main() {
   applyPackageJson(plan);
   applyReadme(plan);
   const envResult = applyEnv(plan);
+  // Deleting last means a file lock costs you a stray directory, not a
+  // project that is half one shape and half another.
+  const stubborn = applyRemovals(plan);
 
   log(`\n  ${green('✓')} ${bold(plan.mode.label)} is set up.\n`);
 
@@ -467,6 +505,18 @@ async function main() {
 
   for (const note of plan.mode.notes) {
     log(`  ${dim('•')} ${note}`);
+  }
+
+  if (stubborn.length > 0) {
+    log(
+      `\n  ${yellow('!')} ${stubborn.length} path(s) could not be deleted — something has them open:`
+    );
+    for (const file of stubborn) log(`      ${dim(file)}`);
+    log(
+      `    ${dim('Usually your editor, a file watcher or antivirus holding a handle.')}`
+    );
+    log(`    ${dim('The rest of the setup finished — just remove them:')}`);
+    log(`      ${cyan(`rm -rf ${stubborn.join(' ')}`)}`);
   }
 
   log(`\n  ${bold('Next')}`);
